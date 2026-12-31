@@ -1,0 +1,55 @@
+[project]
+name = "cinewave-agent-api"
+version = "0.1.0.dev0"
+description = "CineAgent: an assistant that finds movies and holds seats, and asks before it acts."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.14"
+dependencies = [
+  "fastapi>=0.170",
+  "httpx>=0.29",
+  "pydantic>=2.14",
+  "pydantic-ai-slim[google,groq,openai,openrouter]>=2.85,<3",
+  "pydantic-settings>=2.16",
+  "pyjwt[crypto]>=2.15",
+  "pymongo>=4.20",
+  "tzdata>=2026.1",
+  "uvicorn>=0.58",
+]
+
+[dependency-groups]
+dev = ["pydantic-evals>=2.85,<3", "pyright>=1.1.414", "pytest>=9.2", "pytest-asyncio>=1.5", "ruff>=0.17"]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "cinewave_agent"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests", "evals"]
+
+[tool.ruff.lint]
+select = ["ASYNC", "B", "C4", "E", "F", "I", "N", "PT", "RUF", "S", "SIM", "UP", "W"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.File"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"evals/*" = ["S"]
+
+[tool.pyright]
+include = ["src", "tests", "evals"]
+extraPaths = ["tests"]
+typeCheckingMode = "standard"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
