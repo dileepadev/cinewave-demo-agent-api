@@ -44,6 +44,10 @@ def failed(body: Any) -> bool:
     return isinstance(body, dict) and "error" in body
 
 
+def seat_list(seats: list[str]) -> str:
+    return f"Seat{'s' if len(seats) > 1 else ''} {', '.join(seats)}"
+
+
 def when(value: str) -> str:
     """ "2026-12-31T11:30:00Z" to "Thu 31 Dec, 17:00", the time at the cinema."""
     return f"{datetime.fromisoformat(value).astimezone(COLOMBO):%a %-d %b, %H:%M}"
@@ -151,7 +155,10 @@ async def hold_seats(ctx: RunContext[Deps], showtime_id: str, seats: list[str]) 
             return body
         free = {s["id"] for r in body["rows"] for s in r["seats"] if s["state"] == "available"}
         if unavailable := [s for s in seats if s not in free]:
-            return {"error": f"Not available: {', '.join(unavailable)}. Use seat_map."}
+            return {
+                "error": f"Not available: {', '.join(unavailable)}.",
+                "hint": "Suggest free seats from seat_map.",
+            }
         if not seats or len(set(seats)) != len(seats):
             return {"error": "Choose at least one seat, and each seat once."}
         show = body["showtime"]
@@ -162,7 +169,7 @@ async def hold_seats(ctx: RunContext[Deps], showtime_id: str, seats: list[str]) 
                 "lines": [
                     show["movie_title"],
                     f"{when(show['starts_at'])}, {show['hall_name']}",
-                    f"Seats {', '.join(seats)}",
+                    seat_list(seats),
                     f"{rupees(total)}, to pay within 10 minutes",
                 ],
             }
@@ -191,7 +198,7 @@ async def cancel_booking(ctx: RunContext[Deps], booking_id: str) -> Any:
                 "lines": [
                     body["movie_title"],
                     f"{when(body['starts_at'])}, {body['hall_name']}",
-                    f"Seats {', '.join(body['seats'])}",
+                    seat_list(body["seats"]),
                     f"{rupees(body['total'])} will be refunded"
                     if body["status"] == "confirmed"
                     else "Not paid yet",

@@ -123,6 +123,18 @@ async def test_a_conversation_can_be_reopened_and_deleted(
     assert (await client.get(path, headers=chat.headers)).status_code == 404
 
 
+async def test_deleting_every_conversation_spares_other_people(
+    client: httpx.AsyncClient, chat: Chat
+) -> None:
+    await chat.say("hi")
+    bob = Chat(client, token("bob"))
+    await bob.say("hi")
+    path = "/v1/conversations"
+    assert (await client.delete(path, headers=chat.headers)).status_code == 204
+    assert (await client.get(path, headers=chat.headers)).json() == []
+    assert len((await client.get(path, headers=bob.headers)).json()) == 1
+
+
 @pytest.mark.parametrize(
     "body",
     [

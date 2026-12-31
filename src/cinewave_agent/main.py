@@ -167,6 +167,11 @@ def create_app(
             for c in await app.state.store.list(caller.owner)
         ]
 
+    @app.delete("/v1/conversations", status_code=204, tags=["Conversations"])
+    async def delete_conversations(caller: Caller = signed_in) -> None:
+        """For someone who deletes their account."""
+        await app.state.store.delete_all(caller.owner)
+
     @app.get("/v1/conversations/{conversation_id}", tags=["Conversations"])
     async def conversation(conversation_id: str, caller: Caller = signed_in) -> ConversationDetail:
         found = await app.state.store.get(caller.owner, conversation_id)

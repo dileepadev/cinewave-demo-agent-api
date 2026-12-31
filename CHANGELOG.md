@@ -20,7 +20,7 @@ A rewrite. The endpoints and the settings all changed.
 - Confirmations before seats are held or a booking is cancelled (#3).
 - Limits per person, per day and per run (#3).
 - `POST /v1/chat`, which streams in the AI SDK's protocol, and conversations stored on the server for 7 days (#4).
-- 39 tests without a language model, nine safety evals, CI, CodeQL, Dependabot and a Dockerfile (#5).
+- 40 tests without a language model, nine safety evals, CI, CodeQL, Dependabot and a Dockerfile (#5).
 
 ### Changed
 
