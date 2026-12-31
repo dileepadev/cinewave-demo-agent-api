@@ -1,6 +1,6 @@
 [project]
 name = "cinewave-agent-api"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "CineAgent: an assistant that finds movies and holds seats, and asks before it acts."
 readme = "README.md"
 license = "MIT"
