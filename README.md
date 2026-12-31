@@ -106,4 +106,4 @@ This opens the interactive **Swagger UI** for testing endpoints.
 
 ## 📝 License
 
-This project is licensed under the [MIT License](https://github.com/dileepadev/cinewave-demo/blob/main/LICENSE)
+This project is licensed under the [MIT License](https://github.com/dileepadev/cinewave-demo-agent-api/blob/main/LICENSE)

@@ -17,7 +17,7 @@ ORIGINS = [origin.strip()
 app = FastAPI(
     title="CineWave Agent API",
     description="CineWave Agent API provides endpoints for chat with the AI agent.",
-    version="1.0.0",
+    version="0.1.0-beta.1",
     contact={
         "name": "Dileepa Bandara",
         "email": "contact@dileepa.dev",
@@ -25,7 +25,7 @@ app = FastAPI(
     },
     license_info={
         "name": "MIT License",
-        "url": "https://github.com/dileepadev/cinewave-demo/blob/main/LICENSE"
+        "url": "https://github.com/dileepadev/cinewave-demo-agent-api/blob/main/LICENSE"
     }
 )
 
