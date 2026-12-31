@@ -1,109 +1,98 @@
 # CineWave Agent API
 
-The **CineWave Agent API** is a FastAPI-based service that connects to the [`cinewave-core-api`](../cinewave-core-api/). It enables interaction with movie data, showtimes, booking functionality, and more — powering the AI agent operations on the CineWave web portal ([`cinewave-portal`](../cinewave-portal/)).
+> CineAgent, the assistant of the CineWave demo cinema. It finds movies, holds seats and looks after bookings, with the signed-in user's own permissions, and it asks before it changes anything.
 
-## ✨ Features
+[![CI](https://github.com/dileepadev/cinewave-demo-agent-api/actions/workflows/ci.yml/badge.svg)](https://github.com/dileepadev/cinewave-demo-agent-api/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/dileepadev/cinewave-demo-agent-api/actions/workflows/codeql.yml/badge.svg)](https://github.com/dileepadev/cinewave-demo-agent-api/actions/workflows/codeql.yml)
 
-* **CineAgent** is a virtual AI agent that provides information about the company, manages movie bookings, and assists with all cinema-related services.
-* Connects to the [`cinewave-core-api`](../cinewave-core-api/) for real-time data
-* Chat-style interaction through REST API calls.
-* Supports core CineWave functionalities:
+**Demo project.** The cinema and its movies are made up, and payments run in test mode only.
 
-  * List movies
-  * View showtimes
-  * Manage bookings
-  * And more — all from your http(s) calls.
-* Modular and maintainable **FastAPI** project structure
-* Interactive API docs available at `/docs`
+**Stack:** Python 3.14 · FastAPI · Pydantic AI · MongoDB · uv
 
-## 📁 Folder Structure
+## The four repositories
 
-```text
-cinewave-agent-api/
-├── config/                # Agent and related configuration and constants
-├── models/                # Pydantic models (ChatMessage, ChatHistory, etc.)
-├── services/              # Business logic and DB operations
-├── routers/               # API route definitions
-├── .env.example           # Example environment configuration
-├── .gitignore             # Files to exclude from version control
-├── main.py                # FastAPI app entry point
-├── README.md              # Project documentation
-└── requirements.txt       # Project dependencies
-```
+| Repository | What it does |
+| --- | --- |
+| [cinewave-demo-core-api](https://github.com/dileepadev/cinewave-demo-core-api) | Accounts, catalog, bookings, payments, admin |
+| **cinewave-demo-agent-api** (this one) | CineAgent, the assistant that finds movies and holds seats |
+| [cinewave-demo-portal](https://github.com/dileepadev/cinewave-demo-portal) | The web app for customers and staff |
+| [cinewave-demo-agent-cli](https://github.com/dileepadev/cinewave-demo-agent-cli) | CineAgent in the terminal |
 
-## 🚀 Getting Started
+## Features
 
-### 1. Create a virtual environment
+- **Asks first.** Holding seats and cancelling a booking stop until the user confirms. The confirmation shows what the core API says will happen, not what the model says.
+- **No extra power.** Tools use the user's own access token. None takes a user ID, and none can pay.
+- **History that can't be forged.** A client sends one message or one answer. The conversation, the pending actions and their arguments stay on the server.
+- **Any model.** Gemini, Groq, OpenRouter or a local Ollama model, chosen in one line, with fallbacks. Without a key, a small rule-based demo model runs the same tools.
+- **Streaming.** Answers use the [AI SDK](https://ai-sdk.dev) UI message protocol, so `useChat` can read them. If the connection drops, the answer is still finished and saved.
+
+## Quickstart
+
+To run all of CineWave with Docker, follow the [core API's quickstart](https://github.com/dileepadev/cinewave-demo-core-api#quickstart).
+
+To work on this service, start the core API and its MongoDB, then:
 
 ```bash
-python -m venv .venv
+cp .env.example .env
+uv sync
+uv run uvicorn cinewave_agent.main:create_app --factory --reload --port 9000
 ```
 
-### 2. Activate the virtual environment
+The interactive documentation is at <http://localhost:9000/docs>.
 
-#### 🔵 On **macOS/Linux**
+## Choosing a model
 
-```bash
-source .venv/bin/activate
-```
+Set `AGENT_MODEL` and the key of its provider in `.env`:
 
-#### 🔵 On **Windows** (CMD)
+| `AGENT_MODEL` | Key |
+| --- | --- |
+| `google:gemini-3.8-flash` (default with a key) | `GOOGLE_API_KEY` from [Google AI Studio](https://aistudio.google.com/apikey) |
+| `groq:openai/gpt-oss-120b` | `GROQ_API_KEY` from [Groq](https://console.groq.com/keys) |
+| `openrouter:<vendor>/<model>:free` | `OPENROUTER_API_KEY` from [OpenRouter](https://openrouter.ai/keys) |
+| `ollama:<model>` | None. Set `OLLAMA_BASE_URL` |
+| `demo` (default without a key) | None. It knows five phrases |
 
-```cmd
-.venv\Scripts\activate.bat
-```
-
-#### 🔵 On **Windows** (PowerShell)
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-### 3. Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Configure environment variables
-
-Copy the `.env.example` file and rename it to `.env`, then fill in the required values.
-
-```bash
-cp .env.example .env  # On Windows: use copy .env.example .env
-```
-
-> [!NOTE]  
-> You can copy and modify from a `.env.example` if provided.
-
-### 5. Start the Core API
-
-Make sure the [`cinewave-core-api`](../cinewave-core-api/) is running and accessible.
-
-### 6. Start the Server
-
-Since [`cinewave-core-api`](../cinewave-core-api/) is already running on the default FastAPI port (`8000`), we need to run this API on a different port, as configured in the `.env` file (`FAST_API_PORT=9000`).
-
-#### 🔧 Development Server
-
-```bash
-fastapi dev main.py --port 9000
-```
-
-#### 🚀 Production Server
-
-```bash
-fastapi run main.py --port 9000
-```
+`AGENT_FALLBACK_MODELS` lists models to try when the first one fails or is out of quota.
 
 > [!IMPORTANT]
-> ✅ This ensures both APIs can run concurrently without port conflicts.
+> On Gemini's free tier, Google may use what people write to improve its products. Tell your users, or use a paid tier or Ollama. Names and email addresses are never sent, unless someone types them.
 
-### 7. Access the API
+## API
 
-Visit: [http://localhost:9000/docs](http://localhost:9000/docs)
-This opens the interactive **Swagger UI** for testing endpoints.
+| Endpoint | What it does |
+| --- | --- |
+| `POST /v1/chat` | Send `message`, or `approvals`, and stream the answer |
+| `GET /v1/conversations` | The user's conversations |
+| `GET`, `DELETE /v1/conversations/{id}` | One conversation, with any open confirmation |
+| `GET /health` | Status, version and model |
 
-## 📝 License
+Every endpoint except `/health` needs a core API access token. [Architecture](docs/architecture.md) explains a chat step by step.
 
-This project is licensed under the [MIT License](https://github.com/dileepadev/cinewave-demo-agent-api/blob/main/LICENSE)
+## Development
+
+```bash
+uv run ruff check . && uv run ruff format --check .
+uv run pyright
+uv run pytest
+```
+
+The tests need a MongoDB and no model: they run the real agent on scripted models. Set `TEST_MONGODB_URI` to use another server.
+
+The safety evals ask a real model, and use its quota:
+
+```bash
+AGENT_MODEL=google:gemini-3.8-flash uv run python -m evals.run
+```
+
+## Documentation
+
+- [Architecture](docs/architecture.md): the parts, and what happens in one chat
+- [Safety model](docs/safety.md): what CineAgent can't do, and what stops it
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)

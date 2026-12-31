@@ -48,7 +48,13 @@ Thank you for your interest in contributing to [cinewave-demo-agent-api](https:/
 - Follow the project's code style.
 - Update documentation if necessary.
 - Add tests if applicable.
-- Ensure all tests pass before submitting your changes.
+- Ensure all checks pass before submitting your changes. CI runs the same ones:
+
+  ```bash
+  docker run --detach --publish 127.0.0.1:27017:27017 mongo:8
+  uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run pytest
+  ```
+
 - Keep your pull request focused and avoid unrelated changes.
 - Refer to the following templates and guidelines before submitting your changes:
   - [cinewave-demo-agent-api/](./) - Root directory of the repository

@@ -11,7 +11,29 @@ Changes are organized into the following categories:
 
 ## [Unreleased]
 
-- Changes for the next release are available in development branches.
+A rewrite. The endpoints and the settings all changed.
+
+### Added
+
+- CineAgent on Pydantic AI, with Gemini, Groq, OpenRouter or Ollama models, fallbacks, and a demo model that needs no key (#2).
+- Sign-in with the core API's access tokens. Every tool uses the user's own token (#3).
+- Confirmations before seats are held or a booking is cancelled (#3).
+- Limits per person, per day and per run (#3).
+- `POST /v1/chat`, which streams in the AI SDK's protocol, and conversations stored on the server for 7 days (#4).
+- 39 tests without a language model, nine safety evals, CI, CodeQL, Dependabot and a Dockerfile (#5).
+
+### Changed
+
+- Python 3.14, uv, and the newest FastAPI and Pydantic (#2).
+
+### Fixed
+
+- The agent didn't know who it was talking to, and used an example user ID (#3).
+- A reply blocked the whole server, and each chat could create a new agent (#2).
+
+### Removed
+
+- Azure AI Foundry, and `POST /agent/chat` (#2).
 
 ## [0.1.0-beta.1] - 2026-12-31
 
