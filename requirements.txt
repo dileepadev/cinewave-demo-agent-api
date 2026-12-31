@@ -1,5 +1,7 @@
 fastapi[standard]
 pydantic
 python-dotenv
-azure-ai-projects
+requests
+azure-ai-projects>=1.0.0,<2
+azure-ai-agents>=1.0.0,<2
 azure-identity
