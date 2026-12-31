@@ -128,6 +128,9 @@ class Store:
         if not result.deleted_count:
             raise not_found()
 
+    async def delete_all(self, owner: str) -> None:
+        await self.db.conversations.delete_many({"owner": owner})
+
     # Usage
 
     async def _count(self, key: str, seconds: int, limit: int, code: str, message: str) -> None:

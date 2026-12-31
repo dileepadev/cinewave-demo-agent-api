@@ -62,7 +62,7 @@ Set `AGENT_MODEL` and the key of its provider in `.env`:
 | Endpoint | What it does |
 | --- | --- |
 | `POST /v1/chat` | Send `message`, or `approvals`, and stream the answer |
-| `GET /v1/conversations` | The user's conversations |
+| `GET`, `DELETE /v1/conversations` | The user's conversations |
 | `GET`, `DELETE /v1/conversations/{id}` | One conversation, with any open confirmation |
 | `GET /health` | Status, version and model |
 
